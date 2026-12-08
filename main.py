@@ -378,6 +378,10 @@ def is_site_part(text):
     return bool(BLOCKED_DOMAIN_RE.search(text)) or has_site_name(text)
 
 
+# Підписи, які не публікуємо: «Портрет Андрій Муравський», «Портрет Ольга Романська» тощо
+SKIP_CAPTION_RE = re.compile(r"^[\s«„“\"'(\[]*портрет\w*", re.I)
+
+
 def sanitize_caption(caption):
     """Прибирає з підпису лише сайти-джерела (pravda.com.ua, nv.ua тощо).
     'Олександр Усик із дружиною (Фото: facebook.com/Alexanderusyk)' -> без змін;
@@ -386,6 +390,8 @@ def sanitize_caption(caption):
     caption = _clean(caption)
     if not caption:
         return None
+    if SKIP_CAPTION_RE.match(caption):
+        return None  # підписи, що починаються зі слова «Портрет», не публікуємо
     if not is_site_part(caption):
         return caption  # немає заборонених сайтів: підпис лишається повним
     prefix, sep, rest = caption.partition(":")
